@@ -32,13 +32,22 @@ TEI gives:
 - Own process, own RAM budget — doesn't fight mlx-broker's 80 GB cap.
 - Smaller surface area than carrying LM Studio just for embeddings.
 
-## Quick install
+## Installation on Zen
+
+The existing service checkout is `~/projects/zen-tei` on Zen’s internal disk.
+Keep build output, models and LaunchAgents on that host. LaCie holds the
+persistent Software Factory development workspaces. See Harker Knowledge
+**Zen** for the workspace and mount checks.
+
+Verify and reuse the service checkout for an existing installation. Forgejo
+on Zeus is authoritative. Clone only for an authorised new installation
+after verifying that the service path is unused.
 
 ```bash
-git clone https://github.com/harkers/zen-tei ~/projects/zen-tei
+git clone https://forge.harker.systems/vulcan/zen-tei.git ~/projects/zen-tei
 cd ~/projects/zen-tei
-./scripts/install.sh        # rustup + cargo build + model pull + LaunchAgents
-./scripts/verify.sh         # smoke both endpoints + tailnet reach
+./scripts/install.sh
+./scripts/verify.sh
 ```
 
 `VERSIONS` (at the repo root) is the single source of truth for the
