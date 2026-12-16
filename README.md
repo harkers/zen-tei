@@ -3,11 +3,12 @@
 HuggingFace **Text Embeddings Inference** (TEI) running on **zen**, a MacBook Pro
 M5 Pro Max set up for offline LLM work in privacy-consulting workflows.
 
-Two supervised LaunchAgents:
+Two supervised LaunchAgents plus one staged candidate definition:
 
 | Port | Model | Role |
 |---|---|---|
 | `:8084` | `BAAI/bge-reranker-large` | CrossEncoder reranker. Backs Continue's `huggingface-tei` provider for `@codebase` / `@docs` retrieval. Sub-second per 20-candidate batch. |
+| `:8086` | `BAAI/bge-reranker-v2-m3` | Staged multilingual reranker candidate. Disabled by default; `:8084` remains the production reranker. |
 | `:8085` | `BAAI/bge-m3` | 1024-dim multilingual embeddings. Backs the `embed` alias in LiteLLM, used by Continue's `embeddingsProvider`. |
 
 Both bind `0.0.0.0` so the tailnet (titan, workstation, iPad) can reach them
