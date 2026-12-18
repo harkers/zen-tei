@@ -36,6 +36,18 @@
     "build": {
       "type": ["string", "null"]
     },
+    "workflow": {
+      "type": ["string", "null"]
+    },
+    "runner": {
+      "type": ["string", "null"]
+    },
+    "scanner_digests": {
+      "type": ["object", "null"]
+    },
+    "vulnerability_db": {
+      "$ref": "#/$defs/database_metadata"
+    },
     "controls": {
       "type": "object",
       "additionalProperties": {
@@ -146,6 +158,9 @@
           },
           "notes": {
             "type": ["string", "null"]
+          },
+          "database": {
+            "$ref": "#/$defs/database_metadata"
           }
         }
       }
@@ -203,6 +218,77 @@
     }
   },
   "$defs": {
+    "database_metadata": {
+      "type": ["object", "null"],
+      "properties": {
+        "status": {
+          "enum": ["READY", "BLOCKED"]
+        },
+        "case": {
+          "type": ["string", "null"]
+        },
+        "resolution": {
+          "type": ["string", "null"]
+        },
+        "valid": {
+          "type": "boolean"
+        },
+        "fresh": {
+          "type": "boolean"
+        },
+        "stale": {
+          "type": "boolean"
+        },
+        "schema_version": {
+          "type": ["string", "null"]
+        },
+        "built": {
+          "type": ["string", "null"]
+        },
+        "age_hours": {
+          "type": ["number", "null"]
+        },
+        "max_age_hours": {
+          "type": ["number", "null"]
+        },
+        "checksum": {
+          "type": ["string", "null"]
+        },
+        "archive_sha256": {
+          "type": ["string", "null"]
+        },
+        "source_url": {
+          "type": ["string", "null"]
+        },
+        "cache_key": {
+          "type": ["string", "null"]
+        },
+        "cache_updated": {
+          "type": "boolean"
+        },
+        "refresh_attempted": {
+          "type": "boolean"
+        },
+        "refresh_succeeded": {
+          "type": "boolean"
+        },
+        "refresh_error": {
+          "type": ["string", "null"]
+        },
+        "error": {
+          "type": ["string", "null"]
+        },
+        "cached_db_state": {
+          "type": ["string", "null"]
+        },
+        "cached_db_rejected": {
+          "type": ["string", "null"]
+        },
+        "checked_at": {
+          "type": ["string", "null"]
+        }
+      }
+    },
     "exception": {
       "type": "object",
       "required": ["id", "justification", "approved_by", "expires"],

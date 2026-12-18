@@ -1,4 +1,4 @@
-<!-- Managed by harkers/repo-standards at revision f63e7db4. Use .repo-standards.yml overrides instead of editing this header away. -->
+<!-- Managed by harkers/repo-standards at revision dc663a21. Use .repo-standards.yml overrides instead of editing this header away. -->
 
 # Issue Standard
 
@@ -36,7 +36,7 @@ in `docs/process/behavioral-policy.md` and `docs/process/completion-packet.md`.
 
 The full estate label catalogue, including these, is `standards/labels.md`.
 
-Preferred GitHub labels are:
+Preferred labels are:
 
 ```text
 priority:P0
@@ -56,8 +56,8 @@ when a lower-severity defect blocks critical delivery work.
 
 ### Form selection
 
-1. Inspect the repository's issue forms (`config.yml` contacts plus the canonical forms inherited
-   from `harkers/.github`).
+1. Inspect the repository's issue forms (`.github/ISSUE_TEMPLATE/`, which Forgejo reads; the
+   canonical forms are shipped from `vulcan/repo-standards` by the `github_issue_templates` component).
 2. Choose the form whose nature matches the finding: `bug-incident.yml` for defects,
    `security-finding.yml` for vulnerabilities and dependency/supply-chain risk,
    `investigation.yml` for an unresolved unknown, `architecture-decision.yml` for a decision,
@@ -68,7 +68,7 @@ when a lower-severity defect blocks critical delivery work.
 
 If no canonical form matches the class of defect — for example a performance, CI/build-failure or
 technical-debt finding with no dedicated form — use the closest valid form and raise a separate
-issue against `harkers/.github` requesting the missing canonical form. Record that request as
+issue on Forgejo against `vulcan/repo-standards` requesting the missing canonical form. Record that request as
 `Related work` in the defect issue.
 
 ### Duplicate prevention
@@ -103,10 +103,10 @@ Priority label: priority:P0 / priority:P1 / priority:P2 / priority:P3, when avai
 ### Reporting a finding
 
 ```text
-Issue: / Priority: / State: / Evidence: / Impact: / Resolution: / GitHub issue: / Next action:
+Issue: / Priority: / State: / Evidence: / Impact: / Resolution: / Tracking issue: / Next action:
 ```
 
-`GitHub issue:` is never omitted. A fixed-in-turn finding uses `FIXED_IN_TURN` and points to its
+`Tracking issue:` is never omitted. A fixed-in-turn finding uses `FIXED_IN_TURN` and points to its
 regression evidence. If an unresolved issue could not be raised, the field reads
 `NOT RAISED — BLOCKING REASON: <reason>`.
 
@@ -124,12 +124,62 @@ regression evidence. If an unresolved issue could not be raised, the field reads
 10. Every material defect receives exactly one `P0`–`P3` priority before turn completion.
 11. Every agent-raised issue uses the appropriate issue form, with all relevant required fields populated.
 12. Every agent-raised issue carries the issue quality contract, including `Root cause: UNKNOWN` when the cause is not yet established.
-13. Every material finding reported to another agent carries `Priority:`, `State:` and `GitHub issue:` fields.
+13. Every material finding reported to another agent carries `Priority:`, `State:` and `Tracking issue:` fields.
 14. Duplicate root causes are updated in place, not re-filed.
 15. Unresolved `P0` prevents `PR_READY` and `DONE` without exception.
 16. Unresolved `P1` prevents `PR_READY` and `DONE` unless an explicit repository-authorised waiver is represented in evidence.
 17. `P2` is tracked and normally scheduled before unrelated discretionary feature work; `P3` is backlog work by default.
 18. A known blocking defect prevents `DONE`; the work is `BLOCKED`, `FAILED` or `REQUIRES_REMEDIATION` until it is remediated and re-verified.
+19. Every genuine outstanding product requirement, deferred feature, known defect, technical limitation and outstanding validation activity has exactly one open issue here. A requirement that exists only in a PRD, roadmap, assessment, plan, brief or conversation is not tracked and MUST be filed.
+20. An open issue records a requirement; it never authorises implementation. Coding starts only from an issue whose specification and plan are approved.
+21. State a requirement's class, its dependencies and its measurable acceptance criteria in the issue body, never as a lifecycle label.
+22. Reconcile the backlog when onboarding a repository, when a PRD or roadmap materially changes, when work reveals a missing requirement, and before reporting that no eligible work remains.
+23. An empty backlog is not evidence that the product is complete.
+
+## Product backlog
+
+Forgejo is the authoritative product backlog for every managed repository. Nothing below adds a gate,
+a schedule or a second task store: it says where a requirement is recorded, how it is classified and
+when it is closed.
+
+### Recording
+
+- **One issue per requirement.** Filing is idempotent by root cause (rule 14): update the existing
+  open issue rather than filing a second one, and do not fragment one requirement across several
+  issues. Split only along a real delivery boundary, and link the parts.
+- **Recorded is not authorised.** An issue states what is wanted and why. Implementation begins only
+  from an issue whose specification and plan are approved (rule 2). Creating an issue never starts
+  work and never authorises an agent to start it.
+- **Decisions live in their issue.** Record an unresolved product decision in the issue it affects,
+  with the question, the options and what depends on the answer. Do not leave it outside the backlog
+  and do not settle it silently.
+- **Dependencies are explicit.** Name them in the body as `Depends on: #N` / `Blocks: #N`. An issue
+  with an unmet dependency is not implementation-ready.
+
+### Backlog classes
+
+Classify in the issue body. Lifecycle is never a label: a label classifies, it never carries state
+(`standards/labels.md`).
+
+| Class | Recorded as | Starts when |
+|---|---|---|
+| Implementation-ready | `type:task` with an approved specification, plan and measurable acceptance criteria | its dependencies are met |
+| Investigation | `type:investigation` (time-boxed: `type:spike`) stating the question, the method and the decision it feeds | always |
+| Human validation | `type:investigation` with the `[Investigation][Validation]` subtype, stating what a person must do and the evidence that closes it | always |
+| Blocked | any type, with `State: BLOCKED`, the blocker and the unblock condition in the body | the blocker is cleared |
+| Owner decision | `needs:decision`, or `type:adr` where a decision record is the deliverable | the owner decides |
+| Future enhancement | `type:feature`, marked deferred | it is selected for implementation |
+| Defect | `type:bug` with exactly one `priority:*` | per the fix-first order in `standards/behavioral-policy.md` |
+
+### Closing and deferral
+
+- Close an issue when its acceptance criteria are satisfied **and** its delivery verification is
+  complete (the merge and CI evidence required by `standards/delivery-governance.md`). A merged change
+  with an unmet criterion stays open.
+- Deferred work stays visible: keep the issue open with its class and `State: DEFERRED`. Deferral
+  never blocks unrelated eligible work, and it is never a reason to close an unmet requirement.
+- An empty backlog is not completion. Judge product completion against the product's own definition
+  of done and success criteria, with evidence — never against the issue count.
 
 ## Naming
 

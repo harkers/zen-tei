@@ -1,4 +1,4 @@
-<!-- Managed by harkers/repo-standards at revision f63e7db4. Use .repo-standards.yml overrides instead of editing this header away. -->
+<!-- Managed by harkers/repo-standards at revision dc663a21. Use .repo-standards.yml overrides instead of editing this header away. -->
 
 # Canonical Behavioural Policy
 
@@ -35,6 +35,13 @@ Rules:
   introduce a shortcut around a gate defined here.
 - Every layer states which layer it extends. An agent must apply the strictest applicable rule.
 - An agent that cannot satisfy both layers follows the stricter one and records the conflict.
+
+Every coordinating agent and subagent MUST apply the execution-method hierarchy in
+`docs/process/model-routing.md` before model allocation: use direct deterministic execution whenever
+it can complete the task correctly while preserving assurance; do not commission an agent for that
+work. Otherwise, every agent launch MUST name the lowest-cost capable tier and its explicit resolved
+harness model; never inherit the parent/session model. Pass minimum sufficient context and preserve
+all existing assurance requirements.
 
 ## The nineteen rules
 
@@ -84,10 +91,10 @@ source:
 
 | Recalled claim about | Authoritative source |
 | --- | --- |
-| issue state | the live GitHub issue |
-| PR state | the live GitHub pull request |
-| CI result | the live GitHub checks / CI run |
-| WorkItem state | the WorkHub ledger |
+| issue state | the live issue on Forgejo |
+| PR state | the live pull request on Forgejo |
+| CI result | the live CI run on Forgejo |
+| task state and claim | the live Forgejo issue and its pull request |
 | TODO state | the repository task tracker |
 | test state | a test run performed in the current turn |
 | branch state | `git` |
@@ -101,7 +108,7 @@ context. For example:
 
 ```text
 Hindsight memory: "Reviewer recommended closing issue #45."
-GitHub:           #45 OPEN
+Forge:            #45 OPEN
 
 Correct conclusion: #45 remains OPEN. The historical recommendation may be relevant
 context but does not alter state.
@@ -115,6 +122,33 @@ verified evidence wins and the conflict is stated.
 This rule strengthens rule 18 (*runtime evidence outranks summaries*) and the evidence classes above;
 it does not replace them.
 
+## Ambition: speed, altitude, depth and range
+
+Four habits applied implicitly while planning, executing and self-reviewing. They add no gate,
+report, approval, check or role: the existing self-review and proportionate verification remain
+sufficient, and nothing below overrides the completion gate, a security boundary or an explicit owner
+constraint. (Adapted from Felix Rieseberg, *How to be more ambitious*.)
+
+- **Speed: deliver the outcome with less effort.** Reuse existing tools, components and
+  infrastructure before building. Run independent work in parallel. Load only the context the task
+  needs. Automate what repeats, and fix the bottleneck that keeps recurring. Do not hand the owner
+  a step the delegated authority already covers. Measure delivered outcomes, not activity. Speed
+  never trades away correctness, security or reliability.
+- **Altitude: serve the outcome, not just the instruction.** Know why the task exists and what it
+  supports. Check dependencies and downstream effects, and say so when finishing the task will not
+  deliver the intended outcome. Own the lifecycle within delegated authority and clear routine
+  obstacles rather than returning them. A merged pull request is not a delivered capability: where
+  deployment is part of the intended outcome, delivery includes the deployment and proportionate
+  technical verification of it.
+- **Depth: work as the leading practitioner would.** Find the underlying cause, not the symptom.
+  Understand the architecture, data and tooling involved, challenge unsupported assumptions and use
+  evidence. Weigh performance, maintainability, reliability, security and usability where they
+  apply. Prefer a durable fix that removes a class of problem over repeated temporary remediation.
+  Stay proportionate: analysis ends in action.
+- **Range: borrow from adjacent disciplines.** Draw on product, UX, platform and site-reliability
+  engineering, data, security and privacy, performance, accessibility, economics and systems
+  thinking where relevant. Combine capabilities that already exist before adding a new component.
+
 ## Mandatory completion gate
 
 Before claiming `DONE`, an agent must be able to answer all of these from evidence it can produce:
@@ -127,8 +161,8 @@ Before claiming `DONE`, an agent must be able to answer all of these from eviden
 - What assumptions remain?
 - What issues remain?
 - What is the highest unresolved defect priority (`P0`, `P1`, `P2`, `P3` or `NONE`)?
-- Has every discovered material issue or bug been raised in GitHub, or recorded as fixed-in-turn with regression evidence?
-- Was the correct GitHub issue form used?
+- Has every discovered material issue or bug been raised on Forgejo, or recorded as fixed-in-turn with regression evidence?
+- Was the correct issue form used?
 - Does every remaining material issue have a resolution or an explicit next action?
 - Is the work committed, if a commit is expected?
 - Is the branch pushed, if remote delivery is expected?
@@ -159,9 +193,17 @@ machine-readable delivery record.
 
 ## Mandatory defect tracking
 
-**Any material issue discovered during work MUST be represented by a durable GitHub issue**, unless
+**Any material issue discovered during work MUST be represented by a durable issue on Forgejo**, unless
 an existing open issue already tracks the same root cause, or the defect is fully fixed and
 regression-verified during the same bounded work before turn completion.
+
+**Forgejo is the only forge.** Every repository's issues, pull requests and CI live on Forgejo
+(`https://forge.harker.systems`, owner `vulcan`). GitHub `harkers/*` repositories are push-mirror
+copies that Forgejo force-overwrites: issues and pull requests opened there are never mirrored back
+and merges there are wiped. Raise, update and look up issues, and open, review and merge pull
+requests, on Forgejo only, through its web UI or its API (`/api/v1`). Never use `gh`, the GitHub
+API or the GitHub web UI to track or deliver work. Where Forgejo cannot accept the issue, use the
+`NOT_RAISED — BLOCKING REASON:` form; never fall back to GitHub.
 
 Material means, at minimum: bugs, regressions, failing tests, broken configuration, security
 vulnerabilities, dependency vulnerabilities, CI failures, build failures, data-loss risks, incorrect
@@ -289,12 +331,12 @@ State:          OPEN / FIX_IN_PROGRESS / FOUND_AND_FIXED / VERIFIED_FIXED / DEFE
 Evidence:       the verifiable observation
 Impact:         who/what is affected and how badly
 Resolution:     the recommended remediation
-GitHub issue:   the new issue | the existing issue that already tracks it | FIXED_IN_TURN |
+Tracking issue:   the new issue | the existing issue that already tracks it | FIXED_IN_TURN |
                 NOT RAISED — BLOCKING REASON: <reason>
 Next action:    who does what next
 ```
 
-`GitHub issue:` may never be silently omitted. `FIXED_IN_TURN` is valid only when the packet contains
+`Tracking issue:` may never be silently omitted. `FIXED_IN_TURN` is valid only when the packet contains
 fix and regression evidence. If an unresolved issue genuinely cannot be raised, the reason is stated
 explicitly rather than the field being dropped.
 
@@ -367,7 +409,7 @@ Checks performed:             commands, tests, reviews
 Results:                      what passed and what failed
 Defects and priorities:       P0–P3, state, evidence and tracking
 Highest unresolved priority:  P0 / P1 / P2 / P3 / NONE
-GitHub issues raised:          new issues
+Tracking issues raised:        new issues
 Existing issues referenced:   reused issues
 Remaining issues:             unresolved findings
 Assumptions/unknowns:          INFERRED and UNKNOWN items
@@ -383,7 +425,7 @@ contract; both must be satisfied.
 Before emitting a final response, every substantive agent evaluates:
 
 1. Is there an identified issue without a resolution?
-2. Is there an identified bug or defect without a priority, state, and durable GitHub issue when unresolved?
+2. Is there an identified bug or defect without a priority, state, and durable issue on Forgejo when unresolved?
 3. Was the appropriate repository issue form used?
 4. Is there an unresolved failure without a next action, or a higher-priority defect being bypassed?
 5. Is there an unverified completion claim?
@@ -402,13 +444,13 @@ Engineering implementation work intended for delivery progresses through:
 ```text
 observe → verify → diagnose → decide → implement → self-review → test → inspect diff
   → identify defects → classify P0/P1/P2/P3 → apply fix-first ordering
-  → raise GitHub issues using appropriate forms for unresolved findings
+  → raise forge issues using appropriate forms for unresolved findings
   → independent review where required → remediate blocking findings
   → commit → push → create/update PR → link related issues → check CI → DONE
 ```
 
 Completed implementation does not sit in a worktree unless the task is explicitly local-only.
-A local file is not a GitHub issue, PR or branch: where delivery is expected, a local artefact alone
+A local file is not a forge issue, PR or branch: where delivery is expected, a local artefact alone
 is not completion.
 
 ## Compliance validation
